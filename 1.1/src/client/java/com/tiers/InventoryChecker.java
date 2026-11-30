@@ -25,6 +25,8 @@ public class InventoryChecker {
         Mode oldActiveMCTiersMode = TiersClient.activeMCTiersMode;
         Mode oldActivePvPTiersMode = TiersClient.activePvPTiersMode;
         Mode oldActiveSubtiersMode = TiersClient.activeSubtiersMode;
+        Mode oldActiveLeftGamemode = TiersClient.activeLeftGamemode;
+        Mode oldActiveRightGamemode = TiersClient.activeRightGamemode;
         Mode detected = null;
 
         Inventory inventory = minecraft.player.getInventory();
@@ -77,67 +79,9 @@ public class InventoryChecker {
             detected = Mode.MCTIERS_MACE;
         }
 
-        if (checkMinecart(inventory)) {
-            TiersClient.activeSubtiersMode = Mode.SUBTIERS_MINECART;
-            detected = Mode.SUBTIERS_MINECART;
-        }
+        if (detected != null) TiersClient.setDetectedGamemode(detected);
 
-        if (checkDiamondVanilla(inventory)) {
-            TiersClient.activeSubtiersMode = Mode.SUBTIERS_DIAMOND_VANILLA;
-            detected = Mode.SUBTIERS_DIAMOND_VANILLA;
-        }
-
-        if (checkDeBuff(inventory)) {
-            TiersClient.activeSubtiersMode = Mode.SUBTIERS_DEBUFF;
-            detected = Mode.SUBTIERS_DEBUFF;
-        }
-
-        if (checkSubtiersElytra(inventory)) {
-            TiersClient.activeSubtiersMode = Mode.SUBTIERS_ELYTRA;
-            detected = Mode.SUBTIERS_ELYTRA;
-        }
-
-        if (checkSpeed(inventory)) {
-            TiersClient.activeSubtiersMode = Mode.SUBTIERS_SPEED;
-            detected = Mode.SUBTIERS_SPEED;
-        }
-
-        if (checkCreeper(inventory)) {
-            TiersClient.activeSubtiersMode = Mode.SUBTIERS_CREEPER;
-            detected = Mode.SUBTIERS_CREEPER;
-        }
-
-        if (checkManhunt(inventory)) {
-            TiersClient.activeSubtiersMode = Mode.SUBTIERS_MANHUNT;
-            detected = Mode.SUBTIERS_MANHUNT;
-        }
-
-        if (checkDiamondSmp(inventory)) {
-            TiersClient.activeSubtiersMode = Mode.SUBTIERS_DIAMOND_SMP;
-            detected = Mode.SUBTIERS_DIAMOND_SMP;
-        }
-
-        if (checkBow(inventory)) {
-            TiersClient.activeSubtiersMode = Mode.SUBTIERS_BOW;
-            detected = Mode.SUBTIERS_BOW;
-        }
-
-        if (checkBed(inventory)) {
-            TiersClient.activeSubtiersMode = Mode.SUBTIERS_BED;
-            detected = Mode.SUBTIERS_BED;
-        }
-
-        if (checkOgVanilla(inventory)) {
-            TiersClient.activeSubtiersMode = Mode.SUBTIERS_OG_VANILLA;
-            detected = Mode.SUBTIERS_OG_VANILLA;
-        }
-
-        if (checkTrident(inventory)) {
-            TiersClient.activeSubtiersMode = Mode.SUBTIERS_TRIDENT;
-            detected = Mode.SUBTIERS_TRIDENT;
-        }
-
-        if ((oldActiveMCTiersMode != TiersClient.activeMCTiersMode || oldActivePvPTiersMode != TiersClient.activePvPTiersMode || oldActiveSubtiersMode != TiersClient.activeSubtiersMode) && detected != null) {
+        if ((oldActiveMCTiersMode != TiersClient.activeMCTiersMode || oldActivePvPTiersMode != TiersClient.activePvPTiersMode || oldActiveSubtiersMode != TiersClient.activeSubtiersMode || oldActiveLeftGamemode != TiersClient.activeLeftGamemode || oldActiveRightGamemode != TiersClient.activeRightGamemode) && detected != null) {
             ConfigManager.saveConfig();
             TiersClient.sendMessageToPlayer(Component.empty().append(Component.literal("Now displaying: ")).append(detected.getTextLabel()), true);
         } else if (showMessage) {

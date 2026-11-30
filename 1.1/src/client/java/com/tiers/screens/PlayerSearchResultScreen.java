@@ -94,7 +94,7 @@ public class PlayerSearchResultScreen extends Screen {
 
         graphics.centeredText(font, playerProfile.getFullName(), centerX, height / 55, CommonColors.WHITE);
 
-        drawCategoryList(graphics, MCTiersProfile.MCTIERS_IMAGE, playerProfile.profileMCTiers, firstListX, listY);
+        drawCategoryList(graphics, MCTiersProfile.MCTIERS_IMAGE, playerProfile.profileOverall, firstListX, listY);
         drawCategoryList(graphics, PvPTiersProfile.PVPTIERS_IMAGE, playerProfile.profilePvPTiers, centerX, listY);
         drawCategoryList(graphics, SubtiersProfile.SUBTIERS_IMAGE, playerProfile.profileSubtiers, thirdListX, listY);
     }

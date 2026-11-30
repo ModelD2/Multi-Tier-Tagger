@@ -468,10 +468,10 @@ public final class TierBridgeApi {
         return switch (normalized) {
             case "early_game", "earlygame" -> "uhc";
             case "shield" -> "axe";
-            case "crystal" -> "vanilla";
+            case "crystal", "end_game", "endgame" -> "vanilla";
             case "spear_mace" -> "spear";
             case "diamond_smp", "diasmp" -> "dia_smp";
-            case "neth_pot", "nethpot", "netheritepot", "netherite_pot" -> "nethop";
+            case "neth_pot", "nethpot", "nethop", "neth_op", "netheritepot", "netherite_pot" -> "nethop";
             default -> normalized;
         };
     }
@@ -479,7 +479,34 @@ public final class TierBridgeApi {
     private static String sourceMode(String mode) {
         String normalized = mode.toLowerCase().trim().replace('-', '_').replace(' ', '_');
         return switch (normalized) {
-            case "nethpot", "netheritepot", "netherite_pot" -> "neth_pot";
+            case "nethpot", "nethop", "neth_op", "netheritepot", "netherite_pot" -> "neth_pot";
+            default -> normalized;
+        };
+    }
+
+    private static String pvptiersMode(String mode) {
+        String normalized = sourceMode(mode);
+        return switch (normalized) {
+            case "vanilla", "end_game", "endgame" -> "crystal";
+            case "nethop", "neth_op" -> "neth_pot";
+            case "early_game", "earlygame" -> "uhc";
+            case "shield" -> "axe";
+            case "spear_mace" -> "spear";
+            default -> normalized;
+        };
+    }
+
+    private static String subtiersMode(String mode) {
+        String normalized = sourceMode(mode);
+        return switch (normalized) {
+            case "early_game", "earlygame" -> "uhc";
+            case "shield" -> "axe";
+            case "crystal", "end_game", "endgame" -> "vanilla";
+            case "spear_mace" -> "spear";
+            case "nethop", "neth_op" -> "neth_pot";
+            case "diamond_smp", "diasmp" -> "dia_smp";
+            case "cart", "minecart" -> "minecart";
+            case "diamond_vanilla", "diamond_crystal", "dia_vanilla" -> "dia_crystal";
             default -> normalized;
         };
     }
@@ -531,7 +558,7 @@ public final class TierBridgeApi {
         for (String sourceName : OTHER_PROVIDERS) {
             JsonObject source = object(sources, sourceName);
             for (Map.Entry<String, JsonElement> entry : source.entrySet()) {
-                String mode = canonicalMode(entry.getKey());
+                String mode = subtiersMode(entry.getKey());
                 JsonObject tier = entry.getValue().isJsonObject() ? entry.getValue().getAsJsonObject() : null;
                 if (tier == null || !tier.has("label")) continue;
                 JsonObject existing = object(otherRankings, mode);
@@ -540,12 +567,13 @@ public final class TierBridgeApi {
             }
         }
 
-        player.profileMCTiers = new MCTiersProfile(makeProfile(payload, canonicalRankings(object(payload, "rankings")), true).toString());
-        player.profilePvPTiers = new PvPTiersProfile(makeProfile(payload, object(sources, "pvptiers"), false).toString());
-        player.profilePvPHQ = new SubtiersProfile(makeProfile(payload, object(sources, "pvphq"), false).toString());
-        player.profileMCPVP = new SubtiersProfile(makeProfile(payload, object(sources, "mcpvp"), false).toString());
-        player.profileSAPVP = new SubtiersProfile(makeProfile(payload, object(sources, "sapvp"), false).toString());
-        player.profileSubtiers = new SubtiersProfile(makeProfile(payload, otherRankings, true).toString());
+        player.profileOverall = new MCTiersProfile(makeProfile(payload, canonicalRankings(object(payload, "rankings")), TierBridgeApi::canonicalMode).toString());
+        player.profileMCTiers = new MCTiersProfile(makeProfile(payload, object(sources, "mctiers"), TierBridgeApi::canonicalMode).toString());
+        player.profilePvPTiers = new PvPTiersProfile(makeProfile(payload, object(sources, "pvptiers"), TierBridgeApi::pvptiersMode).toString());
+        player.profilePvPHQ = new SubtiersProfile(makeProfile(payload, object(sources, "pvphq"), TierBridgeApi::subtiersMode).toString());
+        player.profileMCPVP = new SubtiersProfile(makeProfile(payload, object(sources, "mcpvp"), TierBridgeApi::subtiersMode).toString());
+        player.profileSAPVP = new SubtiersProfile(makeProfile(payload, object(sources, "sapvp"), TierBridgeApi::subtiersMode).toString());
+        player.profileSubtiers = new SubtiersProfile(makeProfile(payload, otherRankings, TierBridgeApi::subtiersMode).toString());
         player.profileMCTiers.setOnUpdate(player::updateAppendingText);
         player.profilePvPTiers.setOnUpdate(player::updateAppendingText);
         player.profileSubtiers.setOnUpdate(player::updateAppendingText);
@@ -557,7 +585,7 @@ public final class TierBridgeApi {
         TiersClient.readyPlayerProfiles.put(player.targetName, player);
     }
 
-    private static JsonObject makeProfile(JsonObject original, JsonObject rankingLabels, boolean canonicalizeModes) {
+    private static JsonObject makeProfile(JsonObject original, JsonObject rankingLabels, java.util.function.Function<String, String> normalizeMode) {
         JsonObject profile = new JsonObject();
         profile.addProperty("name", string(original, "name", "Unknown"));
         profile.addProperty("region", string(original, "region", "??"));
@@ -578,7 +606,8 @@ public final class TierBridgeApi {
             normalized.add("peak_pos", null);
             normalized.addProperty("attained", number(raw, "attained", "0"));
             normalized.addProperty("retired", raw.has("retired") ? raw.get("retired").getAsBoolean() : label.startsWith("R"));
-            rankings.add(canonicalizeModes ? canonicalMode(entry.getKey()) : sourceMode(entry.getKey()), normalized);
+            String mode = normalizeMode.apply(entry.getKey());
+            if (!mode.isEmpty()) rankings.add(mode, normalized);
         }
         profile.add("rankings", rankings);
         return profile;

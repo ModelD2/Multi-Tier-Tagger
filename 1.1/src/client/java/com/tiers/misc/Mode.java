@@ -19,7 +19,7 @@ public enum Mode {
     MCTIERS_SWORD(Category.MCTIERS, "\uF005", "Sword"),
     MCTIERS_AXE(Category.MCTIERS, "\uF006", "Axe"),
     MCTIERS_MACE(Category.MCTIERS, "\uF007", "Mace"),
-    MCTIERS_SPEAR(Category.MCTIERS, "\uF008", "Spear Mace"),
+    MCTIERS_SPEAR(Category.MCTIERS, "\uF008", "Spear"),
     MCTIERS_LATE_GAME(Category.MCTIERS, "\uF008", "Late Game"),
     MCTIERS_END_GAME(Category.MCTIERS, "\uF009", "End Game"),
 
@@ -45,7 +45,7 @@ public enum Mode {
     SUBTIERS_BED(Category.SUBTIERS, "\uF009", "Bed"),
     SUBTIERS_OG_VANILLA(Category.SUBTIERS, "\uF00A", "OG Vanilla"),
     SUBTIERS_TRIDENT(Category.SUBTIERS, "\uF00B", "Trident"),
-    SUBTIERS_VANILLA(Category.SUBTIERS, "\uF00C", "Vanilla"),
+    SUBTIERS_VANILLA(Category.SUBTIERS, "\uF00C", "Crystal"),
     SUBTIERS_UHC(Category.SUBTIERS, "\uF00D", "UHC"),
     SUBTIERS_POT(Category.SUBTIERS, "\uF00E", "Pot"),
     SUBTIERS_NETHOP(Category.SUBTIERS, "\uF00F", "Nethop"),
@@ -53,8 +53,8 @@ public enum Mode {
     SUBTIERS_SWORD(Category.SUBTIERS, "\uF011", "Sword"),
     SUBTIERS_AXE(Category.SUBTIERS, "\uF012", "Axe"),
     SUBTIERS_MACE(Category.SUBTIERS, "\uF013", "Mace"),
-    SUBTIERS_SPEAR(Category.SUBTIERS, "\uF014", "Spear Mace"),
-    SUBTIERS_NETH_POT(Category.SUBTIERS, "\uF003", "Neth Pot"),
+    SUBTIERS_SPEAR(Category.SUBTIERS, "\uF014", "Spear"),
+    SUBTIERS_NETH_POT(Category.SUBTIERS, "\uF00F", "Nethpot"),
     SUBTIERS_LATE_GAME(Category.SUBTIERS, "\uF008", "Late Game"),
     SUBTIERS_END_GAME(Category.SUBTIERS, "\uF009", "End Game");
 

@@ -91,6 +91,8 @@ public class TiersClient implements ClientModInitializer {
     public static boolean pvphqLeft, pvphqRight;
     public static boolean mcpvpLeft, mcpvpRight;
     public static boolean sapvpLeft, sapvpRight;
+    public static Mode activeLeftGamemode = Mode.SUBTIERS_VANILLA;
+    public static Mode activeRightGamemode = Mode.SUBTIERS_VANILLA;
 
     public static KeyMapping autoDetectKey;
     public static KeyMapping openClosestPlayerProfile;
@@ -249,45 +251,74 @@ public class TiersClient implements ClientModInitializer {
     }
 
     private static Component cycleModeForSide(boolean left) {
-        boolean mc = left ? mctiersLeft : mctiersRight;
-        boolean pvp = left ? pvptiersLeft : pvptiersRight;
-        boolean other = left ? (pvphqLeft || mcpvpLeft || sapvpLeft) : (pvphqRight || mcpvpRight || sapvpRight);
-        if (!mc && !pvp && !other) return null;
-        ArrayList<Component> labels = new ArrayList<>();
-        if (mc) { activeMCTiersMode = cycleEnum(activeMCTiersMode, Mode.getMCTiersValues()); labels.add(activeMCTiersMode.getTextLabel()); }
-        if (pvp) { activePvPTiersMode = cycleEnum(activePvPTiersMode, Mode.getPvPTiersValues()); labels.add(activePvPTiersMode.getTextLabel()); }
-        if (other) { activeSubtiersMode = cycleEnum(activeSubtiersMode, Mode.getSubtiersValues()); labels.add(activeSubtiersMode.getTextLabel()); }
+        boolean enabled = left ? (mctiersLeft || pvptiersLeft || pvphqLeft || mcpvpLeft || sapvpLeft)
+                : (mctiersRight || pvptiersRight || pvphqRight || mcpvpRight || sapvpRight);
+        if (!enabled) return null;
+        if (left) activeLeftGamemode = cycleEnum(activeLeftGamemode, SUPPORTED_GAMEMODES);
+        else activeRightGamemode = cycleEnum(activeRightGamemode, SUPPORTED_GAMEMODES);
         ConfigManager.saveConfig();
-        MutableComponent message = Component.literal((left ? "Left" : "Right") + " is now displaying ").setStyle(Style.EMPTY.withColor(CommonColors.WHITE));
-        for (int i = 0; i < labels.size(); i++) {
-            if (i > 0) message.append(Component.literal(", "));
-            message.append(labels.get(i));
+        Mode current = left ? activeLeftGamemode : activeRightGamemode;
+        return Component.literal((left ? "Left" : "Right") + " is now displaying ").setStyle(Style.EMPTY.withColor(CommonColors.WHITE)).append(current.getTextLabel());
+    }
+
+    private static final Mode[] SUPPORTED_GAMEMODES = {
+            Mode.SUBTIERS_VANILLA, Mode.SUBTIERS_UHC, Mode.SUBTIERS_POT, Mode.SUBTIERS_NETH_POT,
+            Mode.SUBTIERS_SMP, Mode.SUBTIERS_SWORD, Mode.SUBTIERS_AXE, Mode.SUBTIERS_MACE,
+            Mode.SUBTIERS_SPEAR
+    };
+
+    public static boolean isSupportedGamemode(Mode mode) {
+        return mode != null && Arrays.asList(SUPPORTED_GAMEMODES).contains(mode);
+    }
+
+    public static void setDetectedGamemode(Mode mode) {
+        Mode shared = toSharedMode(mode);
+        if (shared != null) {
+            activeLeftGamemode = shared;
+            activeRightGamemode = shared;
         }
-        return message;
+    }
+
+    public static Mode toSharedMode(Mode mode) {
+        if (mode == null) return null;
+        String prefix = mode.name().startsWith("MCTIERS_") ? "MCTIERS_"
+                : mode.name().startsWith("PVPTIERS_") ? "PVPTIERS_"
+                : mode.name().startsWith("SUBTIERS_") ? "SUBTIERS_" : null;
+        if (prefix == null) return null;
+        String suffix = mode.name().substring(prefix.length());
+        if (suffix.equals("NETH_OP") || suffix.equals("NETHOP") || suffix.equals("NETH_POT")) suffix = "NETH_POT";
+        if (suffix.equals("CRYSTAL") || suffix.equals("END_GAME")) suffix = "VANILLA";
+        if (suffix.equals("EARLY_GAME")) suffix = "UHC";
+        if (suffix.equals("SHIELD")) suffix = "AXE";
+        try { return Mode.valueOf("SUBTIERS_" + suffix); } catch (IllegalArgumentException ignored) { return null; }
+    }
+
+    public static Mode modeForSource(Mode shared, Mode.Category category) {
+        if (shared == null) return null;
+        String kit = shared.name().substring("SUBTIERS_".length());
+        if (category == Mode.Category.SUBTIERS) return shared;
+        if (category == Mode.Category.MCTIERS) {
+            if (kit.equals("NETH_POT")) kit = "NETH_OP";
+            try { return Mode.valueOf("MCTIERS_" + kit); } catch (IllegalArgumentException ignored) { return null; }
+        }
+        if (category == Mode.Category.PVPTIERS) {
+            if (kit.equals("VANILLA")) kit = "CRYSTAL";
+            if (kit.equals("SPEAR")) return null;
+            try { return Mode.valueOf("PVPTIERS_" + kit); } catch (IllegalArgumentException ignored) { return null; }
+        }
+        return null;
     }
 
     public static Component getRightIcon() {
-        if (mctiersRight)
-            return activeMCTiersMode.getIcon();
-
-        if (pvptiersRight)
-            return activePvPTiersMode.getIcon();
-
-        if (pvphqRight || mcpvpRight || sapvpRight)
-            return activeSubtiersMode.getIcon();
+        if (mctiersRight || pvptiersRight || pvphqRight || mcpvpRight || sapvpRight)
+            return activeRightGamemode.getIcon();
 
         return Component.empty();
     }
 
     public static Component getLeftIcon() {
-        if (mctiersLeft)
-            return activeMCTiersMode.getIcon();
-
-        if (pvptiersLeft)
-            return activePvPTiersMode.getIcon();
-
-        if (pvphqLeft || mcpvpLeft || sapvpLeft)
-            return activeSubtiersMode.getIcon();
+        if (mctiersLeft || pvptiersLeft || pvphqLeft || mcpvpLeft || sapvpLeft)
+            return activeLeftGamemode.getIcon();
 
         return Component.empty();
     }
@@ -548,7 +579,8 @@ public class TiersClient implements ClientModInitializer {
     }
 
     private static <T extends Enum<T>> T cycleEnum(T current, T[] values) {
-        return values[(current.ordinal() + 1) % values.length];
+        int currentIndex = Arrays.asList(values).indexOf(current);
+        return values[(currentIndex + 1) % values.length];
     }
 
     public enum ModesTierDisplay {

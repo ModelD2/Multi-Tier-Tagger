@@ -58,6 +58,7 @@ public class PlayerProfile {
     public String uuid = "";
 
     public MCTiersProfile profileMCTiers;
+    public MCTiersProfile profileOverall;
     public PvPTiersProfile profilePvPTiers;
     public SubtiersProfile profileSubtiers;
     public SubtiersProfile profilePvPHQ;
@@ -124,6 +125,7 @@ public class PlayerProfile {
         }
 
         profileMCTiers = new MCTiersProfile(jsonMCTiers);
+        profileOverall = profileMCTiers;
         profilePvPTiers = new PvPTiersProfile(jsonPvPTiers);
         profileSubtiers = new SubtiersProfile(jsonSubtiers);
 
@@ -332,17 +334,19 @@ public class PlayerProfile {
 
     private Component renderBestForSide(boolean left) {
         ArrayList<ProfileMode> candidates = new ArrayList<>();
-        if (left ? mctiersLeft : mctiersRight) candidates.add(new ProfileMode(profileMCTiers, activeMCTiersMode));
-        if (left ? pvptiersLeft : pvptiersRight) candidates.add(new ProfileMode(profilePvPTiers, activePvPTiersMode));
-        if (left ? pvphqLeft : pvphqRight) candidates.add(new ProfileMode(profilePvPHQ, activeSubtiersMode));
-        if (left ? mcpvpLeft : mcpvpRight) candidates.add(new ProfileMode(profileMCPVP, activeSubtiersMode));
-        if (left ? sapvpLeft : sapvpRight) candidates.add(new ProfileMode(profileSAPVP, activeSubtiersMode));
+        Mode sharedMode = TiersClient.isSupportedGamemode(left ? activeLeftGamemode : activeRightGamemode)
+                ? (left ? activeLeftGamemode : activeRightGamemode) : Mode.SUBTIERS_VANILLA;
+        if (left ? mctiersLeft : mctiersRight) candidates.add(new ProfileMode(profileMCTiers, TiersClient.modeForSource(sharedMode, Mode.Category.MCTIERS)));
+        if (left ? pvptiersLeft : pvptiersRight) candidates.add(new ProfileMode(profilePvPTiers, TiersClient.modeForSource(sharedMode, Mode.Category.PVPTIERS)));
+        if (left ? pvphqLeft : pvphqRight) candidates.add(new ProfileMode(profilePvPHQ, sharedMode));
+        if (left ? mcpvpLeft : mcpvpRight) candidates.add(new ProfileMode(profileMCPVP, sharedMode));
+        if (left ? sapvpLeft : sapvpRight) candidates.add(new ProfileMode(profileSAPVP, sharedMode));
 
         SuperProfile bestProfile = null;
         GameMode bestMode = null;
         for (ProfileMode candidate : candidates) {
             SuperProfile profile = candidate.profile;
-            if (profile == null || profile.status != Status.READY) continue;
+            if (profile == null || profile.status != Status.READY || candidate.mode == null) continue;
             GameMode shown = profile.getGameMode(candidate.mode);
             if (shown == null || shown.status == Status.SEARCHING ||
                     (shown.status == Status.NOT_EXISTING && displayMode == ModesTierDisplay.SELECTED)) continue;
@@ -366,6 +370,7 @@ public class PlayerProfile {
         MutableComponent separator = Component.literal(" | ").setStyle(toggleAdaptiveSeparator ?
                 (TiersClient.toggleRegion ? profile.displayedRegion.getStyle() : ((togglePeak && shown.hasPeak) ? shown.displayedPeakTier.getStyle() : shown.displayedTier.getStyle())) :
                 Style.EMPTY.withColor(ColorControl.getColor("static_separator")));
+        if (!left) result.append(separator);
         if (left && toggleIcons) result.append(shown.gamemode.getIconTag()).append(" ");
         if (togglePeak && shown.hasPeak) {
             if (!left) result.append(Component.literal("^").withStyle(shown.displayedPeakTier.getStyle()));
@@ -377,7 +382,7 @@ public class PlayerProfile {
             else result.append(profile.displayedRegion).append(Component.literal(" "));
         }
         if (!left && toggleIcons) result.append(Component.literal(" ").append(shown.gamemode.getIconTag()));
-        result.append(separator);
+        if (left) result.append(separator);
         return result;
     }
 
@@ -484,7 +489,7 @@ public class PlayerProfile {
         if (profileMCTiers == null || profilePvPTiers == null || profileSubtiers == null)
             return;
 
-        for (SuperProfile profile : new SuperProfile[]{profileMCTiers, profilePvPTiers, profileSubtiers, profilePvPHQ, profileMCPVP, profileSAPVP}) {
+        for (SuperProfile profile : new SuperProfile[]{profileOverall, profileMCTiers, profilePvPTiers, profileSubtiers, profilePvPHQ, profileMCPVP, profileSAPVP}) {
             if (profile == null) continue;
             profile.apiErrorShown = false;
             profile.drawn = false;

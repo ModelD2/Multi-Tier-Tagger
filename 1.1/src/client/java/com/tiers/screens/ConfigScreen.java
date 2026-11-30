@@ -102,12 +102,14 @@ public class ConfigScreen extends Screen {
 
         graphics.centeredText(font, useOwnProfile ? ownProfile.getFullName() : defaultProfile.getFullName(), centerX, height - (int) (height / 4.166) - height / 54 - 12, CommonColors.WHITE);
 
-        graphics.centeredText(font, Component.literal("Choose tierlists for each side"), centerX, distance + 110, CommonColors.WHITE);
-        graphics.centeredText(font, Component.literal("Tierlist"), centerX - 58, distance + 126, CommonColors.WHITE);
-        graphics.centeredText(font, Component.literal("Left"), centerX + 32, distance + 126, CommonColors.WHITE);
-        graphics.centeredText(font, Component.literal("Right"), centerX + 78, distance + 126, CommonColors.WHITE);
+        graphics.centeredText(font, TiersClient.activeLeftGamemode.getTextLabel(), centerX - 112, distance + 108, CommonColors.WHITE);
+        graphics.centeredText(font, TiersClient.activeRightGamemode.getTextLabel(), centerX + 112, distance + 108, CommonColors.WHITE);
+        graphics.centeredText(font, Component.literal("Choose tierlists for each side"), centerX, distance + 132, CommonColors.WHITE);
+        graphics.centeredText(font, Component.literal("Tierlist"), centerX - 58, distance + 148, CommonColors.WHITE);
+        graphics.centeredText(font, Component.literal("Left"), centerX + 32, distance + 148, CommonColors.WHITE);
+        graphics.centeredText(font, Component.literal("Right"), centerX + 78, distance + 148, CommonColors.WHITE);
         for (int i = 0; i < SOURCE_LABELS.length; i++)
-            graphics.text(font, Component.literal(SOURCE_LABELS[i]), centerX - 104, distance + 151 + i * 23, CommonColors.WHITE);
+            graphics.text(font, Component.literal(SOURCE_LABELS[i]), centerX - 104, distance + 173 + i * 23, CommonColors.WHITE);
 
         graphics.text(font, TiersClient.getRightIcon(), centerX + 90 + 32, distance + 75 + 9, CommonColors.WHITE);
         graphics.text(font, TiersClient.getLeftIcon(), centerX - 90 - 32 - 12, distance + 75 + 9, CommonColors.WHITE);
@@ -139,8 +141,8 @@ public class ConfigScreen extends Screen {
         clearPlayerCache.setPosition(width - 88 - 5, height - 20 - 5);
         resetSettings.setPosition(5, height - 20 - 5);
         for (int i = 0; i < SOURCE_LABELS.length; i++) {
-            sourceLeft[i].setPosition(centerX + 28, distance + 147 + i * 23);
-            sourceRight[i].setPosition(centerX + 76, distance + 147 + i * 23);
+            sourceLeft[i].setPosition(centerX + 28, distance + 169 + i * 23);
+            sourceRight[i].setPosition(centerX + 76, distance + 169 + i * 23);
         }
         activeRightMode.setPosition(centerX + 90 + 4, distance + 75);
         activeLeftMode.setPosition(centerX - 90 - 20 - 4, distance + 75);
@@ -260,12 +262,12 @@ public class ConfigScreen extends Screen {
                 setSourceEnabled(sourceIndex, true, !sourceEnabled(sourceIndex, true));
                 button.setMessage(sourceEnabled(sourceIndex, true) ? Component.literal("✓") : Component.empty());
                 ConfigManager.saveConfig();
-            }).bounds(centerX + 28, distance + 147 + i * 23, 20, 20).tooltip(Tooltip.create(Component.literal("Toggle " + SOURCE_LABELS[i] + " on the left"))).build();
+            }).bounds(centerX + 28, distance + 169 + i * 23, 20, 20).tooltip(Tooltip.create(Component.literal("Toggle " + SOURCE_LABELS[i] + " on the left"))).build();
             sourceRight[i] = Button.builder(sourceEnabled(i, false) ? Component.literal("✓") : Component.empty(), button -> {
                 setSourceEnabled(sourceIndex, false, !sourceEnabled(sourceIndex, false));
                 button.setMessage(sourceEnabled(sourceIndex, false) ? Component.literal("✓") : Component.empty());
                 ConfigManager.saveConfig();
-            }).bounds(centerX + 76, distance + 147 + i * 23, 20, 20).tooltip(Tooltip.create(Component.literal("Toggle " + SOURCE_LABELS[i] + " on the right"))).build();
+            }).bounds(centerX + 76, distance + 169 + i * 23, 20, 20).tooltip(Tooltip.create(Component.literal("Toggle " + SOURCE_LABELS[i] + " on the right"))).build();
         }
 
         activeRightMode = Button.builder(Icons.CYCLE, (_) -> {

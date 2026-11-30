@@ -54,6 +54,7 @@ public class ConfigManager {
 
         Boolean mctiersLeft, mctiersRight, pvptiersLeft, pvptiersRight;
         Boolean pvphqLeft, pvphqRight, mcpvpLeft, mcpvpRight, sapvpLeft, sapvpRight;
+        Mode activeLeftGamemode, activeRightGamemode;
 
         String version;
     }
@@ -113,6 +114,8 @@ public class ConfigManager {
         TiersClient.mcpvpRight = config.mcpvpRight != null ? config.mcpvpRight : config.positionSubtiers == TiersClient.DisplayStatus.RIGHT;
         TiersClient.sapvpLeft = config.sapvpLeft != null ? config.sapvpLeft : config.positionSubtiers == TiersClient.DisplayStatus.LEFT;
         TiersClient.sapvpRight = config.sapvpRight != null ? config.sapvpRight : config.positionSubtiers == TiersClient.DisplayStatus.RIGHT;
+        TiersClient.activeLeftGamemode = TiersClient.isSupportedGamemode(config.activeLeftGamemode) ? config.activeLeftGamemode : migrateMode(true, config);
+        TiersClient.activeRightGamemode = TiersClient.isSupportedGamemode(config.activeRightGamemode) ? config.activeRightGamemode : migrateMode(false, config);
 
         if (config.version == null) {
             ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
@@ -150,6 +153,15 @@ public class ConfigManager {
         TiersClient.LOGGER.warn("Broken config file: Tiers has restored values from the client memory");
 
         saveConfig();
+    }
+
+    private static Mode migrateMode(boolean left, Config old) {
+        Mode previous = null;
+        if (old.positionMCTiers == (left ? TiersClient.DisplayStatus.LEFT : TiersClient.DisplayStatus.RIGHT)) previous = old.activeMCTiersMode;
+        else if (old.positionPvPTiers == (left ? TiersClient.DisplayStatus.LEFT : TiersClient.DisplayStatus.RIGHT)) previous = old.activePvPTiersMode;
+        else if (old.positionSubtiers == (left ? TiersClient.DisplayStatus.LEFT : TiersClient.DisplayStatus.RIGHT)) previous = old.activeSubtiersMode;
+        Mode shared = TiersClient.toSharedMode(previous);
+        return TiersClient.isSupportedGamemode(shared) ? shared : Mode.SUBTIERS_VANILLA;
     }
 
     public static void saveConfig() {
@@ -200,6 +212,8 @@ public class ConfigManager {
         config.mcpvpRight = TiersClient.mcpvpRight;
         config.sapvpLeft = TiersClient.sapvpLeft;
         config.sapvpRight = TiersClient.sapvpRight;
+        config.activeLeftGamemode = TiersClient.activeLeftGamemode;
+        config.activeRightGamemode = TiersClient.activeRightGamemode;
 
         config.version = version;
     }
@@ -235,6 +249,8 @@ public class ConfigManager {
         TiersClient.mcpvpRight = false;
         TiersClient.sapvpLeft = false;
         TiersClient.sapvpRight = false;
+        TiersClient.activeLeftGamemode = Mode.SUBTIERS_VANILLA;
+        TiersClient.activeRightGamemode = Mode.SUBTIERS_VANILLA;
 
         config = DEFAULT_CONFIG;
         saveConfig();
@@ -263,6 +279,7 @@ public class ConfigManager {
                 "\npvphqLeft=" + config.pvphqLeft + ", pvphqRight=" + config.pvphqRight +
                 "\nmcpvpLeft=" + config.mcpvpLeft + ", mcpvpRight=" + config.mcpvpRight +
                 "\nsapvpLeft=" + config.sapvpLeft + ", sapvpRight=" + config.sapvpRight +
+                "\nactiveLeftGamemode=" + config.activeLeftGamemode + ", activeRightGamemode=" + config.activeRightGamemode +
                 "\nversion=" + config.version +
                 "\n}";
     }

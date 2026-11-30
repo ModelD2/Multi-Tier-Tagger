@@ -25,7 +25,6 @@ public class PvPTiersProfile extends SuperProfile {
         gameModes.add(new GameMode(Mode.PVPTIERS_UHC, "uhc"));
         gameModes.add(new GameMode(Mode.PVPTIERS_POT, "pot"));
         gameModes.add(new GameMode(Mode.PVPTIERS_NETH_POT, "neth_pot"));
-        gameModes.add(new GameMode(Mode.PVPTIERS_NETHOP, "nethop"));
         gameModes.add(new GameMode(Mode.PVPTIERS_SMP, "smp"));
         gameModes.add(new GameMode(Mode.PVPTIERS_AXE, "axe"));
         gameModes.add(new GameMode(Mode.PVPTIERS_MACE, "mace"));

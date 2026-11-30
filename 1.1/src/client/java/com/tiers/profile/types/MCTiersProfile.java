@@ -29,7 +29,5 @@ public class MCTiersProfile extends SuperProfile {
         gameModes.add(new GameMode(Mode.MCTIERS_AXE, "axe"));
         gameModes.add(new GameMode(Mode.MCTIERS_MACE, "mace"));
         gameModes.add(new GameMode(Mode.MCTIERS_SPEAR, "spear"));
-        gameModes.add(new GameMode(Mode.MCTIERS_LATE_GAME, "late_game"));
-        gameModes.add(new GameMode(Mode.MCTIERS_END_GAME, "end_game"));
     }
 }
