@@ -1,0 +1,74 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+    id 'maven-publish'
+    id "com.modrinth.minotaur" version "2.10.0"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    maven { url = "https://maven.shedaniel.me/" }
+    maven { url = "https://maven.terraformersmc.com/releases/" }
+}
+
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        "tierbridge_tiertagger" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "minecraft_version", project.minecraft_version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version, minecraft_version: project.minecraft_version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+modrinth {
+    token = System.getenv("MODRINTH_TOKEN")
+    projectId = providers.gradleProperty("modrinth_project_id").getOrElse("SET_YOUR_MODRINTH_PROJECT_ID")
+    versionNumber = "${project.version}"
+    versionName = "TierBridge Tier Tagger ${project.version}"
+    changelog = "Community Fabric port of TierBridge Tier Tagger for Minecraft 1.21.11."
+    uploadFile = remapJar
+    versionType = "beta"
+    gameVersions = [project.minecraft_version]
+    loaders = ["fabric"]
+    environment = "client_only"
+
+    dependencies {
+        required.project "P7dR8mSH"
+        optional.project "mOgUt4GM"
+    }
+}
+
+tasks.modrinth.dependsOn(tasks.remapJar)
